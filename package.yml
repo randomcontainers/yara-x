@@ -405,8 +405,9 @@ test:
     [ ! -s cuckoo.txt ] || { echo "expected no match without a report, got:" >&2; cat cuckoo.txt >&2; exit 1; }
   - |
     # 3,000 rules are compiled to native code, saved and loaded again. A
-    # condition over upstream's size limit is refused with E048, and
-    # --ignore-invalid-rules keeps the other rules.
+    # condition well over upstream's size limit (300,000 WebAssembly
+    # instructions per rule) is refused with E048, and --ignore-invalid-rules
+    # keeps the other rules.
     awk 'BEGIN { for (i = 0; i < 3000; i++) printf "rule r%d { strings: $a = \"tok%d-\" condition: $a and for any n in (1, 2, 3) : (uint8(@a[1]) == 0x73 + n) }\n", i, i }' > many.yar
     printf 'tok7- tok42- tok2999-\n' > many.bin
     check() {
@@ -423,7 +424,7 @@ test:
     yr scan -C -c many.yarc many.bin > count.txt
     printf '%s\n' 'many.bin: 3' > want.txt
     check want.txt count.txt
-    awk 'BEGIN { printf "rule ok_before { condition: true }\nrule massive { condition: filesize > 0"; for (i = 0; i < 25000; i++) printf " and filesize > 0"; printf " }\nrule ok_after { condition: true }\n" }' > big.yar
+    awk 'BEGIN { printf "rule ok_before { condition: true }\nrule massive { condition: filesize > 0"; for (i = 0; i < 75000; i++) printf " and filesize > 0"; printf " }\nrule ok_after { condition: true }\n" }' > big.yar
     if yr compile -o big.yarc big.yar 2> big.err; then echo "yr compiled a condition over the size limit" >&2; exit 1; fi
     grep -Fq 'error[E048]: condition is too large' big.err || { echo "expected error E048, got:" >&2; tail -c 2000 big.err >&2; exit 1; }
     yr compile --ignore-invalid-rules -o big.yarc big.yar 2> big.err
