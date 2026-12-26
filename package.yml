@@ -41,11 +41,11 @@ upstream:
     # each checked against the SHA-256 the manifest gives. The reconciler moves
     # version and sha256 to each new stable release once it is a day old.
     rust-toolchain:
-      version: 1.100.1
+      version: 1.101.0
       url: https://static.rust-lang.org/dist/channel-rust-{version}.toml
       checksums: {url: 'https://static.rust-lang.org/dist/channel-rust-{version}.toml.sha256', algorithm: sha256}
       signature: https://static.rust-lang.org/dist/channel-rust-{version}.toml.asc
-      sha256: 5b7037aed7436905b9c8ebc5af92554df9e045408a294a8f08f216ff7687d273
+      sha256: b750ac42a1da37e4f7cb272b27926dccfd7832a5c502ec5706a4bb9c6e1f441f
       track:
         source: html-index
         url: https://static.rust-lang.org/dist/channel-rust-stable.toml
